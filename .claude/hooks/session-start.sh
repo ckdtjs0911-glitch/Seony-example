@@ -13,7 +13,7 @@ cd "${CLAUDE_PROJECT_DIR:-.}"
 pkg=tools/markitdown/packages/markitdown
 pyhashes="$(python3 -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/.session-start.sha256"
 if ! sha256sum --check --status "$pyhashes" 2>/dev/null \
-  || ! python3 -I -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("markitdown") is None)' 2>/dev/null \
+  || ! python3 -I -c 'import importlib.util, os, sys; s = importlib.util.find_spec("markitdown"); sys.exit(not (s and s.origin and os.path.realpath(s.origin).startswith(os.path.realpath(sys.argv[1]) + os.sep)))' "$pkg/src" 2>/dev/null \
   || ! command -v markitdown >/dev/null; then
   rm -f "$pyhashes"
   python3 -m pip install --quiet --root-user-action=ignore -e "$pkg[all]"
